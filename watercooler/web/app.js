@@ -9,6 +9,7 @@ let seen = {};
 try { seen = JSON.parse(localStorage.getItem("seen")) || {}; } catch {}
 
 const threadOf = (m) => m.reply_to || m.id;
+const visible = () => (replay ? replay.steps.slice(0, replay.shown).map((id) => events.get(id)).filter(Boolean) : [...events.values()]);
 const inRoom = (r) => [...events.values()].filter((e) => e.kind === "message" && e.room === r).sort((a, b) => (a.id < b.id ? -1 : 1));
 
 async function poll() {
@@ -18,7 +19,7 @@ async function poll() {
   boot = page.boot;
   next = page.next;
   for (const e of page.events) events.set(e.id, e);
-  if (restarted || page.events.length) render();
+  if (restarted || (page.events.length && !replay)) render(); // a replay holds still
 }
 
 async function loop() {
@@ -43,7 +44,7 @@ function showWaiting(tickets) {
 
 function reactionsOn(id) {
   const by = new Map();
-  for (const e of events.values()) {
+  for (const e of visible()) {
     if (e.kind !== "reaction" || e.target !== id) continue;
     if (!by.has(e.emoji)) by.set(e.emoji, new Set());
     by.get(e.emoji).add(e.from);
@@ -55,13 +56,16 @@ function react(target, emoji) {
   api("api/reactions", { target, emoji }).then(poll).catch(() => { $("offline").hidden = false; });
 }
 
-function message(m, prev, inThread) {
+function message(m, prev, inThread, replyingTo) {
   const p = who(m.from), at = new Date(m.at);
-  const follow = prev && prev.from === m.from && at - new Date(prev.at) < 5 * 60e3 && at.toDateString() === new Date(prev.at).toDateString();
+  const follow = prev && prev.from === m.from && !replyingTo && at - new Date(prev.at) < 5 * 60e3 && at.toDateString() === new Date(prev.at).toDateString();
   const body = el("div", { className: "body" });
   if (!follow) {
     body.append(el("span", { className: "who", textContent: p.name }),
       el("time", { dateTime: m.at, title: at.toLocaleString(), textContent: at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) }));
+  }
+  if (replyingTo) {
+    body.append(el("div", { className: "reply-to", textContent: `Replying to ${who(replyingTo.from).name}: ${replyingTo.text.slice(0, 80)}` }));
   }
   body.append(rich(m.text));
 
@@ -71,9 +75,10 @@ function message(m, prev, inThread) {
     const b = el("button", { type: "button", textContent: `${emoji} ${from.size}`, title: names, ariaLabel: `${emoji} from ${names}` });
     if (from.has(team.owner.id)) b.className = "mine";
     b.onclick = () => react(m.id, emoji);
+    b.disabled = !!replay;
     under.append(b);
   }
-  if (!inThread) {
+  if (!inThread && !replay) {
     const n = inRoom(m.room).filter((r) => r.reply_to === m.id).length;
     if (n) {
       const b = el("button", { type: "button", className: "replies", textContent: n === 1 ? "1 reply" : `${n} replies` });
@@ -94,7 +99,9 @@ function message(m, prev, inThread) {
     b.onclick = () => openThread(m.id);
     tools.append(b);
   }
-  return el("div", { className: follow ? "msg follow" : "msg" }, follow ? el("span", { className: "gutter" }) : face(p), body, tools);
+  const row = el("div", { className: follow ? "msg follow" : "msg" }, follow ? el("span", { className: "gutter" }) : face(p), body, ...(replay ? [] : [tools]));
+  row.dataset.id = m.id;
+  return row;
 }
 
 function fill(box, msgs, inThread, emptyText) {
@@ -108,7 +115,7 @@ function fill(box, msgs, inThread, emptyText) {
       day = at.toDateString();
       kids.push(el("div", { className: "day", textContent: at.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" }) }));
     }
-    kids.push(message(m, prev, inThread));
+    kids.push(message(m, prev, inThread, replay && m.reply_to && events.get(m.reply_to)));
     prev = m;
   }
   if (!kids.length) kids.push(el("p", { className: "empty", textContent: emptyText }));
@@ -133,7 +140,7 @@ function roomButton(r) {
 function render() {
   const r = team.rooms.find((x) => x.id === room);
   const msgs = inRoom(room);
-  if (document.visibilityState === "visible" && msgs.length) {
+  if (!replay && document.visibilityState === "visible" && msgs.length) {
     seen[room] = msgs.at(-1).id;
     try { localStorage.setItem("seen", JSON.stringify(seen)); } catch {}
   }
@@ -145,13 +152,74 @@ function render() {
   $("title").textContent = r.private ? "Review: " + who(r.id.replace(/^review-/, "")).name : "# " + r.id;
   $("topic").textContent = r.private ? `Private to ${r.members.map((m) => who(m).name).join(", ")} and you.` : r.topic;
   $("text").placeholder = r.private ? "Message this review" : `Message #${r.id}`;
+  $("replay").hidden = !!replay || !msgs.length;
+  $("player").hidden = !replay;
+  $("composer").hidden = !!replay;
+  if (replay) return drawReplay();
   fill($("log"), msgs.filter((m) => !m.reply_to), false,
     r.private ? "No review yet. The coordinator writes it here, and the agent can answer." : "Nobody has posted here yet. Agents post when they start or finish work, so say hello if you like.");
   $("thread").hidden = !thread;
   if (thread) fill($("replies"), msgs.filter((m) => threadOf(m) === thread), true, "This message was deleted.");
 }
 
+// In a replay, replies appear in the main log as they were posted, not in a side panel.
+function drawReplay() {
+  $("thread").hidden = true;
+  fill($("log"), visible().filter((e) => e.kind === "message"), false, "");
+  const { steps, shown, timer } = replay;
+  $("seek").max = steps.length;
+  $("seek").value = shown;
+  const at = events.get(steps[shown - 1])?.at;
+  $("position").textContent = `${shown} of ${steps.length}` + (at ? ` · ${new Date(at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}` : "");
+  $("play").textContent = timer ? "Pause" : "Play";
+  $("back").disabled = shown <= 1;
+  $("forward").disabled = shown >= steps.length;
+}
+
+// Shows the first n events, then carries on from there if playing.
+function showStep(n, playing) {
+  clearTimeout(replay.timer);
+  replay.shown = Math.max(1, Math.min(n, replay.steps.length));
+  replay.timer = playing && replay.shown < replay.steps.length
+    ? setTimeout(() => showStep(replay.shown + 1, true), replayDelay(events.get(replay.steps[replay.shown - 1]), Number($("speed").value)))
+    : 0;
+  render();
+  // Follow whatever just happened, including a reaction on an older message.
+  const last = events.get(replay.steps[replay.shown - 1]);
+  const id = last?.kind === "reaction" ? last.target : last?.id;
+  $("log").querySelector(`[data-id="${CSS.escape(id || "")}"]`)?.scrollIntoView({ block: "nearest" });
+}
+
+function startReplay() {
+  const steps = replaySteps([...events.values()], room);
+  if (!steps.length) return;
+  thread = null;
+  replay = { steps, shown: 1, timer: 0 };
+  showStep(1, true);
+  $("play").focus();
+}
+
+function stopReplay() {
+  if (!replay) return;
+  clearTimeout(replay.timer);
+  replay = null;
+  render();
+  $("log").scrollTop = $("log").scrollHeight;
+}
+
+function wireReplay() {
+  $("replay").onclick = startReplay;
+  $("stop").onclick = () => { stopReplay(); $("text").focus(); };
+  // Play at the end starts over.
+  $("play").onclick = () => (replay.timer ? showStep(replay.shown, false) : showStep(replay.shown < replay.steps.length ? replay.shown : 1, true));
+  $("back").onclick = () => showStep(replay.shown - 1, false);
+  $("forward").onclick = () => showStep(replay.shown + 1, false);
+  $("seek").oninput = () => showStep(Number($("seek").value), false);
+  $("speed").onchange = () => showStep(replay.shown, !!replay.timer);
+}
+
 function openRoom(id) {
+  stopReplay();
   room = id;
   thread = null;
   location.hash = id;
@@ -215,10 +283,11 @@ async function start() {
 
   wire($("composer"), $("text"), $("log"), () => "");
   wire($("replier"), $("reply"), $("replies"), () => thread);
+  wireReplay();
   $("close").onclick = () => { thread = null; render(); $("text").focus(); };
   $("menu").onclick = () => setMenu(!$("side").classList.contains("open"));
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") render(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { setMenu(false); if (thread) $("close").click(); } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { setMenu(false); if (thread) $("close").click(); else if (replay) $("stop").click(); } });
   loop();
 }
 start();
