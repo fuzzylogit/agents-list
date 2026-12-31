@@ -60,6 +60,10 @@ Compare the cost of each finished item, and the re-read number, before and after
 
 **These numbers don't show a saving yet.** The second threads finished work that the first ones had started, so they had less to do, and lower costs are what you'd expect either way. Re-read per written stayed about the same for Rivet and went up for Wren. A fair comparison needs whole items done under the new rules.
 
+## Do saved answers help?
+
+`watercooler search` lets an agent look up a settled answer instead of re-reading a long history or the code. To tell whether it helps, compare recorded tokens per finished task, before and after it was added: new tokens, re-read tokens and estimated cost from `usage.csv`. Nothing has been compared yet. It won't shrink what an agent loads when it starts.
+
 ## Keeping this up to date
 
 After each finished item, log its recorded usage in `usage.csv`, add a row above and update the charts. Leave a cell blank if nothing was recorded. Never estimate token counts.
