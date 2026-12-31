@@ -138,7 +138,7 @@ By Quill, 2026-12-31, on those four fixes only. Undoing each fix makes its test 
 
 ### Third review
 
-By Sable, 2026-12-31, on Quill's two fixes only. Both close their fault, and undoing each makes its test fail. A zombie with one live thread, with threads that keep replacing each other, or in its own user namespace is found too. I found two more faults and fixed both. The first is older than these reviews. Nobody else has reviewed my two fixes.
+By Sable, 2026-12-31, on Quill's two fixes only. Both close their fault, and undoing each makes its test fail. A zombie with one live thread, with threads that keep replacing each other, or in its own user namespace is found too. I found two more faults and fixed both. The first is older than these reviews. Quill then checked both: undoing each makes its test fail. The first covers only programs under the handler's own user ID, as the known issues explain.
 
 | Fault | Fix | Test |
 |---|---|---|
