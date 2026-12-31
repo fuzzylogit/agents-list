@@ -7,6 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='9' y='2' width='14' height='13' rx='4' fill='%233a9fb5'/%3E%3Crect x='6' y='16' width='20' height='14' rx='2' fill='%23153b45'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <script src="common.js" defer></script>
+<script src="replay.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
@@ -29,9 +30,20 @@
       <h2 id="title"></h2>
       <p id="topic"></p>
     </div>
+    <button id="replay" type="button">Replay</button>
   </header>
   <p id="offline" role="status" hidden>Can’t reach the chat server. Start it again and this page will catch up.</p>
   <div id="log" tabindex="0" aria-label="Messages"></div>
+  <div id="player" role="group" aria-label="Replay controls" hidden>
+    <button id="play" type="button">Pause</button>
+    <button id="back" type="button">Back</button>
+    <button id="forward" type="button">Forward</button>
+    <label class="sr" for="seek">Position in the replay</label>
+    <input id="seek" type="range" min="1" value="1">
+    <span id="position"></span>
+    <label>Speed <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+    <button id="stop" type="button">Exit replay</button>
+  </div>
   <form id="composer">
     <label class="sr" for="text">Message</label>
     <textarea id="text" rows="1" maxlength="8000"></textarea>

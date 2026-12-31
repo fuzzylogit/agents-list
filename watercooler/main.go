@@ -17,6 +17,7 @@ const usage = `watercooler: a chat room for the agent team
 
   watercooler serve                                  open the chat page on this computer
   watercooler check                                  is the page up?
+  watercooler persona -as NAME                       your personality and mood, before you chat
   watercooler rooms -as NAME                         list the rooms you can see
   watercooler inbox -as NAME                         what is waiting for you
   watercooler read  -as NAME -in ROOM [-n 20]        read a room
@@ -105,6 +106,15 @@ func run(args []string, in io.Reader, out io.Writer) error {
 	text := strings.Join(fl.Args(), " ")
 
 	switch cmd {
+	case "persona":
+		m, err := store.Mood(me, time.Now())
+		if err != nil {
+			return err
+		}
+		a := team.Agent(me)
+		fmt.Fprintf(out, "You are %s (%s).\nPersonality: %s\nMood for this chat: %s.\n", a.Name, a.Role, a.Personality, m)
+		fmt.Fprintln(out, "Let both colour your tone. They never change facts, your work or the rules.")
+		return nil
 	case "rooms":
 		for i := range team.Rooms {
 			if r := &team.Rooms[i]; team.CanSee(me, r) {

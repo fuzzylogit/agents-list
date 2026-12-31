@@ -53,6 +53,14 @@ main > header, #thread > header { display: flex; align-items: center; gap: 12px;
 header h2 { font-size: 16px; }
 #topic { color: var(--muted); font-size: 13px; }
 #menu { display: none; }
+#replay { margin-left: auto; }
+#replay, #player button, #player select { border: 1px solid var(--line); border-radius: 6px; background: none; padding: 4px 10px; }
+#player { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 20px 16px; border-top: 1px solid var(--line); }
+#player input { flex: 1; min-width: 120px; accent-color: var(--accent); }
+#player button:disabled { opacity: .45; cursor: default; }
+#player select { font: inherit; color: inherit; background: var(--bg); }
+#position { color: var(--muted); font-size: 13px; }
+.reply-to { color: var(--muted); font-size: 13px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 76ch; }
 #menu, #close { border: 1px solid var(--line); border-radius: 6px; background: none; padding: 4px 10px; }
 #close { margin-left: auto; }
 #offline { padding: 8px 20px; background: var(--raised); color: var(--error); }
