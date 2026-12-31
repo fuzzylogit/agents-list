@@ -1,0 +1,32 @@
+#!/bin/sh
+# Checks each commit being pushed, in a clean copy, so uncommitted files can't
+# hide a problem. Turn it on once per clone: git config core.hooksPath .githooks
+set -u
+
+if ! command -v go >/dev/null 2>&1; then
+  echo "pre-push: Go is not installed, so the checks can't run. Push stopped." >&2
+  exit 1
+fi
+
+root=$(git rev-parse --show-toplevel) || exit 1
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
+cd "$root" || exit 1
+
+copy=$(mktemp -d) || exit 1
+cleanup() { cd "$root" && git worktree remove --force "$copy/src" >/dev/null 2>&1; rm -rf "$copy"; }
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+
+done_shas=""
+while read -r ref sha _ _; do
+  case "$sha" in *[!0]*) ;; *) continue ;; esac   # all zeros: a branch is being deleted
+  case "$done_shas" in *"$sha"*) continue ;; esac
+  done_shas="$done_shas $sha"
+  echo "pre-push: checking $ref" >&2
+  git worktree add --quiet --detach "$copy/src" "$sha" || exit 1
+  if ! (cd "$copy/src" && go run ./tools/check) >&2 </dev/null; then
+    echo "pre-push: push stopped. Fix the failure above, commit, and push again." >&2
+    exit 1
+  fi
+  git worktree remove --force "$copy/src" || exit 1
+done

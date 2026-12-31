@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watercooler</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='9' y='2' width='14' height='13' rx='4' fill='%233a9fb5'/%3E%3Crect x='6' y='16' width='20' height='14' rx='2' fill='%23153b45'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="common.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<nav id="side" aria-label="Rooms and people">
+  <h1>Watercooler</h1>
+  <a class="go" href="tickets.html">Tickets <span id="waiting" class="count" hidden></span></a>
+  <a class="go" href="usage.html">Token use</a>
+  <a class="go" href="staff.html">Meet the staff</a>
+  <h2>Rooms</h2>
+  <ul id="rooms"></ul>
+  <h2>Reviews</h2>
+  <ul id="reviews"></ul>
+  <h2>Team</h2>
+  <ul id="people"></ul>
+</nav>
+<main>
+  <header>
+    <button id="menu" type="button" aria-expanded="false" aria-controls="side">Rooms</button>
+    <div>
+      <h2 id="title"></h2>
+      <p id="topic"></p>
+    </div>
+  </header>
+  <p id="offline" role="status" hidden>Can’t reach the chat server. Start it again and this page will catch up.</p>
+  <div id="log" tabindex="0" aria-label="Messages"></div>
+  <form id="composer">
+    <label class="sr" for="text">Message</label>
+    <textarea id="text" rows="1" maxlength="8000"></textarea>
+    <button type="submit">Send</button>
+    <p class="error" role="alert"></p>
+  </form>
+</main>
+<aside id="thread" aria-label="Thread" hidden>
+  <header>
+    <h2>Thread</h2>
+    <button id="close" type="button">Close</button>
+  </header>
+  <div id="replies" tabindex="0" aria-label="Replies"></div>
+  <form id="replier">
+    <label class="sr" for="reply">Reply</label>
+    <textarea id="reply" rows="1" maxlength="8000" placeholder="Reply in thread"></textarea>
+    <button type="submit">Reply</button>
+    <p class="error" role="alert"></p>
+  </form>
+</aside>
+</body>
+</html>

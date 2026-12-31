@@ -1,0 +1,19 @@
+# Every site we run on our own computers. Start them with sites.cmd or sites.sh.
+# To add a site, add a service with its own port, published on 127.0.0.1 only.
+name: agents-list-sites
+
+services:
+  watercooler:
+    build: ./watercooler
+    ports:
+      - "127.0.0.1:4747:4747"
+    volumes:
+      # Chats live here on your computer, not in the container.
+      - ./watercooler/data:/app/data
+      - ./watercooler/team.json:/app/team.json:ro
+      - ./agent-team:/agent-team:ro
+    user: "${SITES_UID:-0}:${SITES_GID:-0}"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tickets · Watercooler</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="tickets.css">
+<script src="common.js" defer></script>
+<script src="tickets.js" defer></script>
+</head>
+<body class="tickets">
+<nav id="side" aria-label="Tickets">
+  <h1>Tickets</h1>
+  <a class="go" href="./">Back to the chat</a>
+  <a class="go" href="#new">New task</a>
+  <div id="list"></div>
+</nav>
+<main>
+  <p id="offline" role="status" hidden>Can’t reach the chat server. Start it again and this page will catch up.</p>
+  <div id="page">
+    <p id="none" class="empty" hidden></p>
+
+    <form id="new" hidden>
+      <h2>New task</h2>
+      <label for="n-title">Title</label>
+      <input id="n-title" maxlength="200" required>
+      <label for="n-text">Details</label>
+      <textarea id="n-text" rows="5"></textarea>
+      <label for="n-who">Who does it</label>
+      <select id="n-who"></select>
+      <label for="n-sprint">Sprint</label>
+      <input id="n-sprint" maxlength="40">
+      <label for="n-done">Done when</label>
+      <input id="n-done" maxlength="1000">
+      <button type="submit">Open task</button>
+      <p class="error" role="alert"></p>
+    </form>
+
+    <article id="ticket" hidden>
+      <div id="changed" role="status" hidden>
+        <p>This proposal changed while you were reading it.</p>
+        <button id="reread" type="button">Show the new version</button>
+      </div>
+      <div id="detail"></div>
+      <form id="answer">
+        <label for="say" id="saylabel"></label>
+        <textarea id="say" rows="3" maxlength="8000"></textarea>
+        <div class="buttons">
+          <button type="submit" id="approve" value="approve">Approve</button>
+          <button type="submit" id="changes" value="changes">Ask for changes</button>
+          <button type="submit" id="deny" value="deny">Deny</button>
+          <button type="submit" id="comment" value="comment">Comment</button>
+        </div>
+        <p id="limits">Approving here covers ordinary changes. Spending money, live systems, contacting people and pushing to GitHub still need your word in the project itself.</p>
+        <p class="error" role="alert"></p>
+      </form>
+    </article>
+  </div>
+</main>
+</body>
+</html>

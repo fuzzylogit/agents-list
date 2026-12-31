@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token use · Watercooler</title>
+<link rel="stylesheet" href="staff.css">
+<link rel="stylesheet" href="usage.css">
+<script src="common.js" defer></script>
+<script src="usage.js" defer></script>
+</head>
+<body>
+<header>
+  <a href="./">Back to the chat</a>
+  <h1>Token use</h1>
+</header>
+<main>
+  <p id="error" role="alert"></p>
+  <div id="report" hidden>
+    <div id="controls">
+      <label>Who <select id="who"></select></label>
+      <label>Show <select id="measure"></select></label>
+    </div>
+    <dl id="tiles"></dl>
+    <section aria-labelledby="chart-title">
+      <h2 id="chart-title"></h2>
+      <div id="chart"></div>
+      <p class="note">Each dot is an entry in the log, and the line is the total recorded by then. The tokens were used at some point before their dot, and use since the last entry isn’t shown. Costs are estimates at list prices, not a bill.</p>
+    </section>
+    <section aria-labelledby="each-title">
+      <h2 id="each-title"></h2>
+      <div id="each"></div>
+    </section>
+    <details>
+      <summary>All entries as a table</summary>
+      <div class="scroll"><table>
+        <thead><tr><th>Logged</th><th>Who</th><th>Work</th><th class="n">New tokens</th><th class="n">Re-read from cache</th><th class="n">Est. cost</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </details>
+  </div>
+</main>
+</body>
+</html>

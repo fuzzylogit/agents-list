@@ -1,0 +1,22 @@
+as_of_utc,agent,work,input_tokens,cache_write_tokens,cache_read_tokens,output_tokens,est_cost_usd,session
+2026-12-29T19:04Z,Juno,"Coordinating, 29 December",58,80549,2576137,11702,1.40,
+2026-12-30T14:10Z,Juno,"Coordinating, 30 December (still running)",41,59633,1701635,10762,1.04,2
+2026-12-29T19:02Z,Atlas,"Baseline, engineering document, test plan",271070,248640,6159337,79430,4.59,
+2026-12-29T17:59Z,Wren,Sandbox draft and hosting comparison,521073,121978,1819995,77681,2.14,
+2026-12-29T17:55Z,Sable,Security draft,127171,60975,701758,31702,1.02,
+2026-12-29T17:55Z,Piper,Platform draft,77075,75562,657818,24585,1.12,
+2026-12-29T17:56Z,Mercer,Marketplace draft,376029,102558,1056567,44005,1.54,
+2026-12-30T14:03Z,Quill,Software design,111108,197514,2259052,50269,2.96,
+2026-12-30T14:10Z,Folio,Team README and repo files (before this tracker),51,114342,2878256,15402,1.80,
+2026-12-30T14:39Z,Atlas,"Measures, sprint 1 plan, AWS cost note, proposal 001",84855,480625,9519445,63664,7.01,
+2026-12-30T14:39Z,Sable,Access cut-off review list and design review,3949,157077,3617185,24013,2.45,
+2026-12-30T14:39Z,Quill,"Testing strategy, check command, design changes for proposal 001",5977,207347,10632796,54232,4.88,
+2026-12-30T14:39Z,Folio,"Tracker, titles, naming rule, README and AGENTS.md changes",110,182380,14615152,53632,5.46,
+2026-12-30T14:39Z,Juno,"Coordinating, 30 December (still running)",151,164486,14074171,45386,5.04,2
+2026-12-30T14:39Z,Marlow,"Watercooler chat, first version, and portraits (up to 14:26 UTC)",28,97442,1662845,39670,1.91,
+2026-12-30T14:48Z,Wren,"Access cut-off, first part",49,330392,6605366,109650,6.16,
+2026-12-30T14:55Z,Rivet,"Core job flow, first part",92,286671,11584889,148825,7.59,
+2026-12-30T21:40Z,Rivet,"Core job flow, finished in a new thread",27,192010,2498545,33529,2.71,2
+2026-12-30T21:50Z,Wren,"Access cut-off, finished in a new thread",39,174360,3255239,30813,2.66,2
+2026-12-30T21:50Z,Juno,"Coordinating, 30 December (still running)",53,329247,7665565,23390,4.64,2
+2026-12-30T22:30Z,Sable,"Security review and clean commit (not logged yet)",,,,,,2

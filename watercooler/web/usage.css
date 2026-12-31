@@ -1,0 +1,38 @@
+/* Added to staff.css for the token use page. */
+:root { --series: light-dark(#257de0, #338ced); --raised: light-dark(#f1f6f7, #1d2528); }
+header { padding-bottom: 28px; }
+section { margin-top: 36px; }
+#controls { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 28px; }
+#controls label { color: var(--muted); }
+select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; margin-left: 6px; }
+#tiles { display: flex; flex-wrap: wrap; gap: 16px 56px; margin-top: 28px; }
+#tiles dt { color: var(--muted); font-size: 14px; }
+#tiles dd { font-size: 32px; font-weight: 650; line-height: 1.2; }
+#chart { position: relative; margin-top: 12px; }
+svg { display: block; width: 100%; overflow: visible; }
+.grid { stroke: var(--line); }
+.tick { fill: var(--muted); font-size: 12px; }
+.line { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; }
+.dot { fill: var(--series); stroke: var(--bg); stroke-width: 2; }
+.cross { stroke: var(--muted); }
+.end { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.tip { position: absolute; top: 0; pointer-events: none; width: 230px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); box-shadow: 0 4px 16px #0003; font-size: 13px; }
+.tip strong { display: block; font-size: 16px; }
+.tip span { color: var(--muted); display: block; }
+.note { color: var(--muted); font-size: 14px; max-width: 75ch; margin-top: 12px; }
+#each { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 12px; }
+#each button { font: inherit; color: inherit; text-align: left; background: none; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; cursor: pointer; }
+#each button:hover { border-color: var(--series); }
+#each button[aria-pressed="true"] { border-color: var(--series); background: var(--raised); }
+.head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.head .face { position: relative; overflow: hidden; flex: none; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: #46565b; color: #fff; font-weight: 700; }
+.head .face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.head b { margin-left: auto; }
+.none { color: var(--muted); font-size: 14px; }
+details { margin-top: 36px; }
+summary { cursor: pointer; font-weight: 600; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; margin-top: 12px; font-size: 14px; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: 7px 16px 7px 0; border-bottom: 1px solid var(--line); }
+td:first-child { white-space: nowrap; }
+.n { text-align: right; font-variant-numeric: tabular-nums; }

@@ -1,0 +1,4 @@
+# Chat messages and private reviews never go into git.
+/data/
+# Built binaries.
+/bin/

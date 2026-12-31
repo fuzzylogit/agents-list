@@ -1,0 +1,5 @@
+# Go files must keep LF endings on Windows, or gofmt rejects them.
+* text=auto eol=lf
+*.exe binary
+*.png binary
+*.cmd text eol=crlf

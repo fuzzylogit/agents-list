@@ -1,0 +1,39 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #14191b);
+  --ink: light-dark(#1b2528, #e4ebec);
+  --muted: light-dark(#5a6b70, #97a7ab);
+  --line: light-dark(#d9e3e5, #2d383c);
+  --accent: light-dark(#176b80, #6cc3d5);
+  font: 16px/1.5 system-ui, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+header { background: #153b45; color: #dcebee; padding: 24px max(20px, calc(50vw - 560px)) 88px; }
+header a { color: inherit; }
+header a:focus-visible { outline-color: #fff; }
+h1 { font-size: 34px; line-height: 1.15; margin: 28px 0 8px; text-wrap: balance; }
+header p { color: #b6d0d6; max-width: 60ch; }
+main { max-width: 1160px; margin: 0 auto; padding: 0 20px 64px; }
+.portrait { position: relative; overflow: hidden; display: grid; place-items: center; aspect-ratio: 1; border-radius: 16px; background: #46565b; color: #fff; font-size: 56px; font-weight: 700; }
+.portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#owner article { display: grid; grid-template-columns: 176px 1fr; gap: 24px; align-items: start; margin-top: -56px; }
+#owner article > div:last-child { padding-top: 72px; }
+#owner .portrait { border: 4px solid var(--bg); }
+#owner h2 { font-size: 26px; }
+#agents { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 40px 28px; margin-top: 48px; padding-top: 40px; border-top: 1px solid var(--line); }
+h2 { font-size: 20px; line-height: 1.3; }
+#agents h2 { margin-top: 12px; }
+.title { color: var(--accent); font-weight: 600; }
+.about { margin-top: 8px; max-width: 65ch; }
+.made { margin-top: 8px; color: var(--muted); font-size: 14px; }
+#agents article > a { display: inline-block; margin-top: 8px; color: var(--accent); font-size: 14px; }
+#error { color: light-dark(#a8321f, #ff9d8a); margin-top: 24px; }
+@media (max-width: 560px) {
+  #owner article { grid-template-columns: 1fr; gap: 12px; }
+  #owner .portrait { width: 144px; }
+  #owner article > div:last-child { padding-top: 0; }
+  #agents { grid-template-columns: 1fr; }
+  #agents .portrait { max-width: 240px; }
+}

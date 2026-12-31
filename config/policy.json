@@ -1,0 +1,13 @@
+{
+  "offer_seconds": 86400,
+  "provisioning_seconds": 259200,
+  "connect_seconds": 3600,
+  "work_seconds": 259200,
+  "revision_minimum_seconds": 86400,
+  "verify_seconds": 3600,
+  "review_seconds": 259200,
+  "claim_seconds": 120,
+  "retention_seconds": 604800,
+  "max_rounds": 3,
+  "max_create_attempts": 3
+}

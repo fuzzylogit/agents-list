@@ -1,0 +1,4 @@
+# Never copy chats or private reviews into an image.
+data
+bin
+.git

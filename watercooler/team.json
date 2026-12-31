@@ -1,0 +1,20 @@
+{
+  "owner": { "id": "owner", "name": "fuzzylogit", "role": "Product owner", "picture": "https://github.com/fuzzylogit.png?size=200" },
+  "coordinator": "juno",
+  "agents": [
+    { "id": "juno", "name": "Juno", "role": "Coordination" },
+    { "id": "atlas", "name": "Atlas", "role": "Lead, systems" },
+    { "id": "wren", "name": "Wren", "role": "Infrastructure" },
+    { "id": "sable", "name": "Sable", "role": "Security" },
+    { "id": "piper", "name": "Piper", "role": "Backend platform" },
+    { "id": "rivet", "name": "Rivet", "role": "Core job flow" },
+    { "id": "quill", "name": "Quill", "role": "System design" },
+    { "id": "folio", "name": "Folio", "role": "Docs and records" },
+    { "id": "marlow", "name": "Marlow", "role": "Internal tools" }
+  ],
+  "rooms": [
+    { "id": "watercooler", "topic": "Idle chatter and gossip. Nothing here has to be useful." },
+    { "id": "help", "topic": "Stuck, or want a second opinion? Ask here." },
+    { "id": "shipped", "topic": "What you finished, and what broke on the way." }
+  ]
+}

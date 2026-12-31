@@ -1,0 +1,10 @@
+version: "2"
+linters:
+  enable: [errorlint, gosec, misspell, rowserrcheck, sqlclosecheck, unconvert, unparam]
+  exclusions:
+    presets: [std-error-handling]
+    rules:
+      - path: (_test\.go$|^tools/|^test/)
+        linters: [errcheck, gosec]
+formatters:
+  enable: [gofmt]
