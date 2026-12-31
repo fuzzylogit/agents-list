@@ -72,6 +72,11 @@ func (v *SSHVM) Dial(ctx context.Context) (net.Conn, ssh.Conn, <-chan ssh.NewCha
 // then looks again, and repeats until several looks in a row find nothing, in
 // case Docker was still starting something.
 //
+// The kill comes before every look, whether or not the last one found anything. A
+// program that keeps handing over to a new process can end each one before ps has
+// read it, and so stay off every list. An exit code above 1 means that the kill
+// didn't run. 1 means that there was nothing to kill.
+//
 // A zombie counts as gone only once its last thread has ended. A program can end
 // its first thread and carry on in the others, and ps then calls it a zombie.
 //
@@ -97,10 +102,11 @@ programs() {
 containers() { [ ! -S /var/run/docker.sock ] || timeout 2 docker ps -q; }
 while [ $clean -lt 5 ]; do
   busy=0
+  setpriv --reuid=job --regid=job --clear-groups kill -KILL -- -1 2>/dev/null
+  [ $? -le 1 ] || busy=1
   found=$(programs)
   if [ "$found" != whole ]; then
     busy=1
-    setpriv --reuid=job --regid=job --clear-groups kill -KILL -- -1 2>/dev/null
     for pid in $found; do [ "$pid" = whole ] || kill -KILL "$pid" 2>/dev/null; done
   fi
   if ids=$(containers); then

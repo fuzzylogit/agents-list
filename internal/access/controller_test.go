@@ -197,6 +197,51 @@ func TestControllerNoAlarmAfterStop(t *testing.T) {
 	})
 }
 
+// The machine stopped once, but later calls can't confirm it again. The job waits
+// for that, so someone must hear, after the usual two minutes and not before.
+func TestControllerAlarmWhenStopFailsLater(t *testing.T) {
+	for name, limit := range map[string]time.Duration{"short calls": 50 * time.Second, "one long call": time.Hour} {
+		t.Run(name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				good := fakePart{0}
+				proxy := fakePart{-1}
+				m := &fakeMachine{began: time.Now(), takes: time.Second}
+				var alarms []string
+				c := &Controller{
+					Parts: func(string) Parts {
+						return Parts{Gateways: []Part{good}, Endpoint: good, Proxies: []Part{proxy}}
+					},
+					Machine: m,
+					Alarm:   func(_ string, _ int64, missing string) { alarms = append(alarms, missing) },
+				}
+				update := func(limit time.Duration) {
+					ctx, cancel := context.WithTimeout(t.Context(), limit)
+					defer cancel()
+					if stopped, err := c.Update(ctx, "a", 2, false); err == nil || stopped {
+						t.Errorf("machineStopped %v, err %v", stopped, err)
+					}
+				}
+				update(50 * time.Second)
+				synctest.Wait()
+
+				proxy, alarms = good, nil
+				m.fails.Store(1 << 30)
+				failing := time.Now()
+				for time.Since(failing) < StopOverdue+30*time.Second {
+					if time.Since(failing) < StopOverdue && len(alarms) != 0 {
+						t.Errorf("alarms %q after %v", alarms, time.Since(failing))
+					}
+					update(limit)
+					synctest.Wait()
+				}
+				if len(alarms) != 1 || alarms[0] != "machine stop" {
+					t.Errorf("alarms %q", alarms)
+				}
+			})
+		})
+	}
+}
+
 func TestControllerNeedsEveryPart(t *testing.T) {
 	good, bad := fakePart{0}, fakePart{-1}
 	for name, p := range map[string]Parts{

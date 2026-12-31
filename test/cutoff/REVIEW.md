@@ -136,4 +136,13 @@ By Quill, 2026-12-31, on those four fixes only. Undoing each fix makes its test 
 | A program can end its first thread and carry on in the others. `ps` then calls it a zombie, and the look for leftover programs skipped zombies. If nothing else of the handler's was running, the cut-off was confirmed and the program kept running. It takes no root, and the fault is older than the four fixes | A zombie counts as gone only once its last thread has ended | `TestProgramsThatLookDead` |
 | The new alarm for a failed machine stop was also raised when the stop had worked but a proxy was still missing 2 minutes later | No stop alarm once the stop is confirmed | `TestControllerNoAlarmAfterStop` |
 
+### Third review
+
+By Sable, 2026-12-31, on Quill's two fixes only. Both close their fault, and undoing each makes its test fail. A zombie with one live thread, with threads that keep replacing each other, or in its own user namespace is found too. I found two more faults and fixed both. The first is older than these reviews. Nobody else has reviewed my two fixes.
+
+| Fault | Fix | Test |
+|---|---|---|
+| A program that keeps handing over to a new process, fast enough, can end each one before `ps` has read it. The kill ran only when a look found something, so the cut-off was confirmed and the program kept running. It takes no root | Kill before every look, whatever the last one found | `TestProgramsThatOutrunTheList` |
+| If the machine had been confirmed stopped and later calls couldn't confirm it again, the job waited with no alarm. Quill's alarm fix brought this in | Such a failure starts the two minutes again | `TestControllerAlarmWhenStopFailsLater` |
+
 What is still open is in the [known issues](../../docs/known-issues.md).
