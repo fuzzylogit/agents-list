@@ -15,6 +15,8 @@ type Member struct {
 	Role string `json:"role"`
 	// Picture is a file under web/ or a GitHub avatar. Agents default to faces/ID.svg.
 	Picture string `json:"picture"`
+	// Personality is how an agent comes across in chat. It stays the same; moods change.
+	Personality string `json:"personality,omitempty"`
 }
 
 type Room struct {
@@ -76,6 +78,9 @@ func LoadTeam(dir string) (*Team, error) {
 			return nil, fmt.Errorf("team.json: bad or repeated room id %q", r.ID)
 		}
 		seen[r.ID] = true
+		if r.ID == moodDir {
+			return nil, fmt.Errorf("team.json: %q is where moods are kept, so a room can't use it", r.ID)
+		}
 		if r.ID == ticketDir {
 			return nil, fmt.Errorf("team.json: %q is where tickets are kept, so a room can't use it", r.ID)
 		}
