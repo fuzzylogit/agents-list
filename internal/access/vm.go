@@ -72,6 +72,14 @@ func (v *SSHVM) Dial(ctx context.Context) (net.Conn, ssh.Conn, <-chan ssh.NewCha
 // then looks again, and repeats until several looks in a row find nothing, in
 // case Docker was still starting something.
 //
+// The kill comes before every look, whether or not the last one found anything. A
+// program that keeps handing over to a new process can end each one before ps has
+// read it, and so stay off every list. An exit code above 1 means that the kill
+// didn't run. 1 means that there was nothing to kill.
+//
+// A zombie counts as gone only once its last thread has ended. A program can end
+// its first thread and carry on in the others, and ps then calls it a zombie.
+//
 // Only a full list that holds this script itself counts as a look. A list that
 // failed is no proof that nothing is left.
 //
@@ -80,7 +88,7 @@ func (v *SSHVM) Dial(ctx context.Context) (net.Conn, ssh.Conn, <-chan ssh.NewCha
 const killScript = `PATH=/usr/sbin:/usr/bin:/sbin:/bin; clean=0
 uid=$(id -u job) || exit 1
 programs() {
-  { grep -Es "^(job|$uid):" /etc/subuid; ps -eo pid=,ruid=,euid=,suid=,stat=; } | awk -v uid="$uid" -v self=$$ '
+  { grep -Es "^(job|$uid):" /etc/subuid; ps -eo pid=,ruid=,euid=,suid=,stat=,nlwp=; } | awk -v uid="$uid" -v self=$$ '
     /:/ { split($0, r, ":"); n++; from[n] = r[2]; to[n] = r[2] + r[3]; next }
     function theirs(id, i) {
       if (id == uid) return 1
@@ -88,16 +96,17 @@ programs() {
       return 0
     }
     $1 == self { whole = 1 }
-    $5 !~ /^Z/ && (theirs($2) || theirs($3) || theirs($4)) { print $1 }
+    ($5 !~ /^Z/ || $6 > 1) && (theirs($2) || theirs($3) || theirs($4)) { print $1 }
     END { if (whole) print "whole" }'
 }
 containers() { [ ! -S /var/run/docker.sock ] || timeout 2 docker ps -q; }
 while [ $clean -lt 5 ]; do
   busy=0
+  setpriv --reuid=job --regid=job --clear-groups kill -KILL -- -1 2>/dev/null
+  [ $? -le 1 ] || busy=1
   found=$(programs)
   if [ "$found" != whole ]; then
     busy=1
-    setpriv --reuid=job --regid=job --clear-groups kill -KILL -- -1 2>/dev/null
     for pid in $found; do [ "$pid" = whole ] || kill -KILL "$pid" 2>/dev/null; done
   fi
   if ids=$(containers); then

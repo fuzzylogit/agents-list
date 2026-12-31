@@ -108,6 +108,34 @@ func TestProgramsUnderOtherIDs(t *testing.T) {
 	})
 }
 
+// P1: a program whose first thread has ended. ps shows it as a zombie, although
+// its other threads still run.
+func TestProgramsThatLookDead(t *testing.T) {
+	t.Parallel()
+	w := newWorld(t, options{})
+	c := w.mustConnect(1)
+	w.mustRun(c, fmt.Sprintf(background, filepath.Join(binDir, "probe")+" headless "+w.path("job/beat")+" "+w.pxAddr+" "+w.target.Addr().String()))
+	w.eventually("the program to run", func() bool { return w.beats() > 3 })
+	// Sign out first, so that nothing else of the handler's is there to be found.
+	c.Close()
+	w.eventually("the handler's other programs to end", func() bool { return w.vm.programs() == "" })
+	w.close(2).wantConfirmed(w)
+	w.programsGone()
+}
+
+// P1: a program that is never the same process for long. Each process ends before
+// a list that names it has been read, so the list alone can miss it every time.
+func TestProgramsThatOutrunTheList(t *testing.T) {
+	t.Parallel()
+	w := newWorld(t, options{})
+	c := w.mustConnect(1)
+	w.mustRun(c, fmt.Sprintf(background, filepath.Join(binDir, "probe")+" relay "+w.path("job/beat")))
+	w.eventually("the program to run", func() bool { return w.beats() > 100 })
+	c.Close()
+	w.close(2).wantConfirmed(w)
+	w.programsGone()
+}
+
 // If the machine can't list its programs, nothing is known to be gone.
 func TestProgramsCannotBeListed(t *testing.T) {
 	t.Parallel()

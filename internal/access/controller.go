@@ -54,8 +54,9 @@ type Controller struct {
 }
 
 type order struct {
-	epoch int64
-	at    time.Time
+	epoch   int64
+	at      time.Time
+	stopped bool // confirmed, and no later call has failed to confirm it again
 }
 
 // ErrSuperseded means the job has moved on to a higher access number.
@@ -181,18 +182,45 @@ func (c *Controller) stop(ctx context.Context, jobID string, epoch int64) error 
 		c.ordered = map[string]order{}
 	}
 	if c.ordered[jobID].epoch < epoch {
-		c.ordered[jobID] = order{epoch, time.Now()}
+		c.ordered[jobID] = order{epoch: epoch, at: time.Now()}
 	}
-	at := c.ordered[jobID].at
+	o := c.ordered[jobID]
 	c.mu.Unlock()
-	if c.Alarm != nil {
-		overdue := time.AfterFunc(StopOverdue-elapsed(at), func() { c.Alarm(jobID, epoch, "machine stop") })
-		defer overdue.Stop()
+	var overdue *time.Timer
+	watch := func(since time.Time) {
+		if c.Alarm != nil {
+			overdue = time.AfterFunc(StopOverdue-elapsed(since), func() { c.Alarm(jobID, epoch, "machine stop") })
+		}
+	}
+	defer func() {
+		if overdue != nil {
+			overdue.Stop()
+		}
+	}()
+	if !o.stopped {
+		watch(o.at)
 	}
 	for {
 		err := c.Machine.Stop(ctx, jobID)
 		if err == nil {
+			c.mu.Lock()
+			if o := c.ordered[jobID]; o.epoch == epoch {
+				o.stopped = true
+				c.ordered[jobID] = o
+			}
+			c.mu.Unlock()
 			return nil
+		}
+		// The machine was confirmed stopped before, and now it isn't. The job waits
+		// for this, so someone must hear if it lasts. The two minutes start now.
+		if o.stopped {
+			o.stopped, o.at = false, time.Now()
+			c.mu.Lock()
+			if c.ordered[jobID].epoch == epoch {
+				c.ordered[jobID] = o
+			}
+			c.mu.Unlock()
+			watch(o.at)
 		}
 		select {
 		case <-ctx.Done():
