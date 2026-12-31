@@ -164,6 +164,39 @@ func TestControllerAlarmWhenStopFails(t *testing.T) {
 	})
 }
 
+// The machine stopped, but a proxy is still missing long after. That is an alarm
+// about the proxy only: nothing is wrong with the stop.
+func TestControllerNoAlarmAfterStop(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		good := fakePart{0}
+		m := &fakeMachine{began: time.Now(), takes: time.Second}
+		var alarms []string
+		c := &Controller{
+			Parts: func(string) Parts {
+				return Parts{Gateways: []Part{good}, Endpoint: good, Proxies: []Part{fakePart{-1}}}
+			},
+			Machine: m,
+			Alarm:   func(_ string, _ int64, missing string) { alarms = append(alarms, missing) },
+		}
+		for time.Since(m.began) < 2*StopOverdue {
+			ctx, cancel := context.WithTimeout(t.Context(), 50*time.Second)
+			if _, err := c.Update(ctx, "a", 2, false); err == nil {
+				t.Error("confirmed without the proxy")
+			}
+			cancel()
+			synctest.Wait()
+		}
+		if len(alarms) == 0 {
+			t.Error("no alarm about the proxy")
+		}
+		for _, a := range alarms {
+			if a != "proxy" {
+				t.Errorf("alarm about %q", a)
+			}
+		}
+	})
+}
+
 func TestControllerNeedsEveryPart(t *testing.T) {
 	good, bad := fakePart{0}, fakePart{-1}
 	for name, p := range map[string]Parts{

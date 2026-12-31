@@ -5,6 +5,8 @@
 //
 //	probe beat FILE PROXY TARGET   add a line to FILE, and call TARGET through
 //	                               PROXY on new and old connections, for ever
+//	probe headless ...             the same as beat, but the first thread ends, so
+//	                               that ps shows the process as a zombie
 //	probe fork FILE                the same for FILE, as a process that keeps
 //	                               replacing itself with a new one
 package main
@@ -16,26 +18,22 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
+	"runtime"
 	"syscall"
 	"time"
 )
+
+// The main goroutine must run on the process's first thread to end that thread.
+func init() { runtime.LockOSThread() }
 
 func main() {
 	signal.Ignore(syscall.SIGTERM, syscall.SIGHUP, syscall.SIGINT, syscall.SIGPIPE)
 	switch os.Args[1] {
 	case "beat":
-		go func() {
-			for ; ; time.Sleep(50 * time.Millisecond) {
-				mark(os.Args[2])
-			}
-		}()
-		go hold(os.Args[3], os.Args[4])
-		for ; ; time.Sleep(100 * time.Millisecond) {
-			if c := connect(os.Args[3], os.Args[4]); c != nil {
-				fmt.Fprintln(c, "new")
-				c.Close()
-			}
-		}
+		beat()
+	case "headless":
+		go beat()
+		_, _, _ = syscall.Syscall(syscall.SYS_EXIT, 0, 0, 0) // this thread only
 	case "fork":
 		mark(os.Args[2])
 		time.Sleep(2 * time.Millisecond)
@@ -45,6 +43,21 @@ func main() {
 			if cmd.Start() == nil {
 				return
 			}
+		}
+	}
+}
+
+func beat() {
+	go func() {
+		for ; ; time.Sleep(50 * time.Millisecond) {
+			mark(os.Args[2])
+		}
+	}()
+	go hold(os.Args[3], os.Args[4])
+	for ; ; time.Sleep(100 * time.Millisecond) {
+		if c := connect(os.Args[3], os.Args[4]); c != nil {
+			fmt.Fprintln(c, "new")
+			c.Close()
 		}
 	}
 }

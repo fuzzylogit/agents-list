@@ -16,7 +16,8 @@ The job flow is built and its tests pass, with stand-ins for everything around i
 
 A handler's access ends within 10 seconds in local tests, also with the gateway, the endpoint or both frozen. This is shown locally, not proven. Still open:
 
-- **Review:** Sable reviewed it on 30 December and found four faults, [listed with the attacks](../test/cutoff/REVIEW.md#what-the-review-found). Sable also wrote the fixes, so **nobody else has reviewed them**.
+- **Review:** Sable reviewed it on 30 December and fixed four faults. Quill reviewed those fixes on 31 December and fixed two more. Both are [listed with the attacks](../test/cutoff/REVIEW.md#what-the-review-found). Nobody else has reviewed Quill's two.
+- **Two changes in quick succession:** if a second change comes while the first is still closing sessions, the endpoint can look for leftover programs before the last of those sessions is closed. Closing takes far less time than the look does, so we don't expect a program to get through, but no test covers it.
 - **Nothing has run on AWS.** The machine in the tests is a local process group that stops at once. The control plane's permission to stop a real machine, and how long that takes, are untested.
 - **Several parts are stand-ins:** the outbound proxy, the program that will run the endpoint, and the link that carries confirmations, which has no login. `cmd/gateway` therefore listens on the local computer only. No test runs the gateway and endpoint programs on updates from the database: they read a file, and only the job flow's test uses the database.
 - **Frozen gateway and endpoint together:** the machine is stopped, but the cut-off isn't confirmed until one of them answers, so the job waits. With a frozen proxy it waits for the proxy.

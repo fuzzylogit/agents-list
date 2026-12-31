@@ -127,4 +127,13 @@ I found no way for a handler to keep or regain a connection after the cut. In th
 | A leftover wake-up could start the kill before the sessions had closed, so a program started in between could be missed | Kill only after the sessions of that change are closed | `TestKillWaitsForSessionsToClose` |
 | When every part confirmed but the machine that had to stop didn't, no alarm was raised | Alarm when an ordered stop isn't confirmed after 2 minutes | `TestControllerAlarmWhenStopFails` |
 
+### Second review
+
+By Quill, 2026-12-31, on those four fixes only. Undoing each fix makes its test fail. I found two more faults and fixed both, so these two need another reviewer.
+
+| Fault | Fix | Test |
+|---|---|---|
+| A program can end its first thread and carry on in the others. `ps` then calls it a zombie, and the look for leftover programs skipped zombies. If nothing else of the handler's was running, the cut-off was confirmed and the program kept running. It takes no root, and the fault is older than the four fixes | A zombie counts as gone only once its last thread has ended | `TestProgramsThatLookDead` |
+| The new alarm for a failed machine stop was also raised when the stop had worked but a proxy was still missing 2 minutes later | No stop alarm once the stop is confirmed | `TestControllerNoAlarmAfterStop` |
+
 What is still open is in the [known issues](../../docs/known-issues.md).
